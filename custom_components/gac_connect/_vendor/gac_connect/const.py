@@ -124,7 +124,11 @@ REGIONS: Final[dict[str, dict[str, str]]] = {
 DEFAULT_REGION: Final = "AU"
 
 # Header identity the gateway expects (Android client profile).
-APP_VERSION: Final = "2.0.25"
+# The client version header (fnc-fnc-os-version-type) is unsigned and read in the clear;
+# the SMS verification endpoint refuses versions it considers old with ERR_SMS_SEND_FAILED
+# (1004002015). Callers can override this default via GacClient(..., app_version=...) or
+# ``gac login --app-version``.
+APP_VERSION: Final = "2.0.35"
 MAIN_APP_ID: Final = "app-android"
 IOV_APP_ID: Final = "2"
 # IoV subsystem app id, per profile. GAC International runs the IoV subsystem
@@ -192,3 +196,4 @@ ERR_REFRESH_SPENT: Final = "ACCOUNT.0015"
 ERR_CAPTCHA_WRONG: Final = 6111           # slider position wrong
 ERR_CAPTCHA_TICKET: Final = 6110          # bad/expired captchaTicket
 ERR_SERVICE_ID: Final = 1001005001        # unsupported serviceId
+ERR_SMS_SEND_FAILED: Final = "1004002015" # SMS code send refused (e.g. outdated client version)

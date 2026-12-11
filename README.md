@@ -1,3 +1,4 @@
+
 # GAC Connect for Home Assistant (unofficial)
 
 > **Beta. Use at your own risk.** Remote commands physically act on your vehicle
@@ -11,25 +12,22 @@ Monitor and control a **GAC / AION** vehicle from Home Assistant: battery, range
 charging and charge scheduling, climate and seats, doors, windows, boot and
 location.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=leecaochang&repository=ha-gac-connect&category=integration)
+**NOTICE:** This is a fork of https://github.com/wattferry/ha-gac-connect . The developer of that integration has, at least for the moment, disappeared, but urgent changes were needed to keep the library and integration compatible with the latest GAC API. I offer no support whatsoever. I will make updates to this integration only when necessary. When the original integration developer returns, it is recommended you install updates from there.
 
 ## Requirements
 
-- Home Assistant 2025.3 or newer. Tested on 2025.3.0 and 2026.12.0; a current release is
-  recommended, as it carries Home Assistant's latest security fixes.
-- A GAC International app account (or My AION in the United Kingdom) and the mobile
-  number it uses.
+- Home Assistant 2025.3 or newer. Tested on 2025.3.0 and 2026.12.2; a current release is recommended, as it carries Home Assistant's latest security fixes.
+- A GAC International app account (or My AION in the United Kingdom) and the mobile number it uses.
 
 ## Install
 
-**HACS:** use the badge above, or:
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=leecaochang&repository=ha-gac-connect&category=integration)
 
-1. HACS → three-dot menu → **Custom repositories**.
-2. Add this repository with category **Integration**.
-3. Install **GAC Connect (unofficial, beta)** and restart Home Assistant.
+**Marketplace:** use the badge above, or:
 
-Releases are pre-releases while in beta: enable **Show beta versions** on the
-integration's HACS page.
+1. Marketplace > **Add from link**
+2. Add this repository URL: https://github.com/leecaochang/ha-gac-connect
+3. Install **GAC Connect (unofficial, beta)** and restart Home Assistant if required.
 
 **Manually:** copy `custom_components/gac_connect` into your Home Assistant
 `config/custom_components/` folder and restart.
@@ -39,7 +37,7 @@ feed (see **Allow unencrypted push connections**). The `gac-connect` library is 
 
 ## Set up
 
-**Settings → Devices & services → Add integration → GAC Connect.**
+**Settings > Devices & services > Add integration > GAC Connect.** Restart Home Assistant if required.
 
 1. Choose your region and enter your mobile number.
 2. Solve the slide puzzle that opens (drag the piece into the gap, then Verify;
@@ -335,6 +333,13 @@ EV brands into Home Assistant and Python, among them:
 Thanks to their authors for showing what a good community integration looks like.
 
 ## Changes
+
+- **0.5.1** — fixes SMS sign-in failing after the slide puzzle with
+  `Verification code sending failed. Please try again later. (1001)` (`1004002015`):
+  bundles `gac-connect` 0.5.1, which updates the advertised client version header
+  (`fnc-fnc-os-version-type`) from `2.0.25` to `2.0.35`, adds an `app_version`
+  override on the library client, and logs refused SMS send codes at debug level.
+  Also includes Home Assistant 2026.11 and 2026.12 compatibility updates.
 
 - **0.5.0** — admin settings as entities (every option and the charging-window editor),
   and the `set_entity_visibility`, `get_position`, `get_alerts` and `get_departure_plans`

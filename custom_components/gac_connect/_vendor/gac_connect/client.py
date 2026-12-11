@@ -142,6 +142,7 @@ class GacClient:
         material: Material | None = None,
         limiter: Limiter | None = None,
         timezone: str | None = None,
+        app_version: str | None = None,
     ) -> None:
         if region not in REGIONS:
             raise RegionError(f"unknown region {region!r}; known: {', '.join(REGIONS)}")
@@ -150,6 +151,12 @@ class GacClient:
         # Charge windows are given in local clock time, so a country spanning several
         # zones (RU, BR, MX, ID, AU, ES, PT, CL) needs the car's own, not the table's.
         self.timezone = timezone or self._cfg["tz"]
+        if app_version is not None:
+            if not isinstance(app_version, str) or not re.fullmatch(r"[0-9A-Za-z._-]{1,32}", app_version.strip()):
+                raise ValueError(f"invalid app_version {app_version!r}")
+            self.app_version = app_version.strip()
+        else:
+            self.app_version = APP_VERSION
         self._tz: ZoneInfo | None = None
         if timezone is not None:
             self._zone()      # a zone the caller named is checked now, not at the first window
@@ -314,7 +321,7 @@ class GacClient:
         wrapper, _, _ = encrypt_envelope(body, self._m.main.public)
         headers = {
             "user-agent": USER_AGENT, "fnc-app-type": "android", "locale": "en",
-            "fnc-fnc-os-version-type": APP_VERSION, "fnc-app-id": MAIN_APP_ID,
+            "fnc-fnc-os-version-type": self.app_version, "fnc-app-id": MAIN_APP_ID,
             "fnc-timestamp": _now_ms(), "region": self.region,
             "fnc-client-timezone": self.timezone, "fnc-requestId": _request_id(),
             "content-type": "application/json; charset=utf-8",
@@ -334,7 +341,7 @@ class GacClient:
         )
         headers = {
             "user-agent": USER_AGENT, "fnc-app-type": "android", "locale": "en",
-            "fnc-fnc-os-version-type": APP_VERSION, "fnc-request-id": _request_id(),
+            "fnc-fnc-os-version-type": self.app_version, "fnc-request-id": _request_id(),
             "content-type": "application/json; charset=utf-8", "fnc-version": IOV_VERSION,
             "fnc-app-id": self._iov_app_id, "fnc-timestamp": _now_ms(),
             "fnc-icv-timezone": self.timezone,
@@ -390,6 +397,8 @@ class GacClient:
         data = self._data(resp)
         ticket = data.get("verifyCodeTicket") if isinstance(data, dict) else None
         if not self._ok(resp) or not isinstance(ticket, str) or not ticket:
+            code = _safe_result_code(resp.get("code") if isinstance(resp, dict) else None)
+            _LOGGER.debug("SMS code send refused (result code %s): %s", code, _excerpt(resp))
             raise LoginError(f"could not send SMS code: {_msg(resp)}")
         self._verify_ticket = ticket
 
