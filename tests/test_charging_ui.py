@@ -15,6 +15,16 @@ from test_autodetect import result, vehicle
 from test_regressions import ACCEPTED
 
 
+@pytest.fixture(autouse=True)
+def midday(monkeypatch):
+    """Build every window at noon in Bangkok: just before its stop time, a one-time window is refused."""
+    class Midday(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 10, 17, 12, tzinfo=ZoneInfo('Asia/Bangkok')).astimezone(tz)
+    monkeypatch.setattr('custom_components.gac_connect._vendor.gac_connect.vehicle.datetime', Midday)
+
+
 def setup_flow(hass, entry, coordinator):
     flow = GacOptionsFlow()
     flow.hass, flow.handler = hass, entry.entry_id
